@@ -1,12 +1,10 @@
-import { Typography } from "pure-raw-ui";
 import "./App.css";
+import { CustomerTable } from "./components/customers/customerTable";
 
 function App() {
   return (
     <div className="min-h-screen w-full flex items-center">
-      <Typography variant="header1" color="info">
-        admin workspace initial commit
-      </Typography>
+      <CustomerTable />
     </div>
   );
 }

@@ -25,11 +25,12 @@ export const updateCustomer = (
   }));
 };
 
-export const deleteCustomer = (customerId: string) => {
+export const deleteSelectedCustomers = (customerIds: string[]) => {
   useCustomerStore.setState((prevState) => ({
     customers: prevState.customers.filter(
-      (customer) => customer.id !== customerId,
+      (customer) => !customerIds.includes(customer.id),
     ),
+    selectedCustomerIds: [],
   }));
 };
 
@@ -44,5 +45,27 @@ export const toggleCustomerSelection = (customerId: string) => {
 export const clearSelection = () => {
   useCustomerStore.setState({
     selectedCustomerIds: [],
+  });
+};
+
+export const toggleAllCustomersSelection = (customerIds: string[]) => {
+  useCustomerStore.setState((prevState) => {
+    const allSelected = customerIds.every((id) =>
+      prevState.selectedCustomerIds.includes(id),
+    );
+
+    return {
+      selectedCustomerIds: allSelected
+        ? prevState.selectedCustomerIds.filter(
+            (id) => !customerIds.includes(id),
+          )
+        : [...new Set([...prevState.selectedCustomerIds, ...customerIds])],
+    };
+  });
+};
+
+export const setShowDeleteDialog = (show: boolean) => {
+  useCustomerStore.setState({
+    showDeleteDialog: show,
   });
 };

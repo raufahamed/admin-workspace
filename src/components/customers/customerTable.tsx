@@ -1,11 +1,20 @@
 import { FlexRender, useTable } from "@tanstack/react-table";
+import { Button, DropdownMenu, Input, toast, Typography } from "pure-raw-ui";
 import { useCustomerStore } from "../../stores";
 import { customerColumns, customerFeatures } from "./column";
-import { Button, DropdownMenu, Input, Typography } from "pure-raw-ui";
+import { SelectAllCustomers } from "./SelectCustomer";
+import {
+  deleteSelectedCustomers,
+  setShowDeleteDialog,
+  toggleCustomerSelection,
+} from "../../actions/actions";
+import { CaretDown, CaretUp } from "@phosphor-icons/react";
 
 export const CustomerTable = () => {
   const customers = useCustomerStore((state) => state.customers);
-
+  const selectedCustomerIds = useCustomerStore(
+    (state) => state.selectedCustomerIds,
+  );
   const table = useTable({
     // 1. FEATURES
     // Tells TanStack which table capabilities we want to enable.
@@ -32,97 +41,188 @@ export const CustomerTable = () => {
         pageIndex: 0,
 
         // Number of customer rows displayed on each page initially.
-        pageSize: 20,
+        pageSize: 10,
       },
     },
   });
 
   return (
-    <div>
-      <Typography variant="caption">
-        {table.state.pagination.pageIndex + 1} of {table.getPageCount()}
-      </Typography>
-      <div className="w-90">
-        <Input
-          size="medium"
-          variant="outline"
-          placeholder="search here...."
-          value={table.state.globalFilter ?? ""}
-          onChange={(e) => table.setGlobalFilter(e.target.value)}
-        />
+    <div className="space-y-4  p-3">
+      {/* Table toolbar */}
+      <div className="flex items-center justify-between mt-2">
+        <Typography variant="caption">
+          Page {table.state.pagination.pageIndex + 1} of {table.getPageCount()}
+        </Typography>
+
+        <div className="w-80">
+          <Input
+            size="medium"
+            variant="outline"
+            placeholder="Search customers..."
+            value={table.state.globalFilter ?? ""}
+            onChange={(e) => table.setGlobalFilter(e.target.value)}
+          />
+        </div>
       </div>
-      <table>
-        <thead>
-          {table.getHeaderGroups().map((headerGroup) => (
-            <tr key={headerGroup.id}>
-              {headerGroup.headers.map((header) => (
-                <th key={header.id}>
-                  {header.isPlaceholder ? null : (
-                    <div
-                      className={
-                        header.column.getCanSort()
-                          ? "cursor-pointer select-none"
-                          : ""
-                      }
-                      onClick={header.column.getToggleSortingHandler()}
+      {selectedCustomerIds.length > 0 && (
+        <div className="flex items-center gap-3">
+          <Typography variant="caption">
+            {selectedCustomerIds.length} customers selected{" "}
+          </Typography>
+          <Button
+            variant="ghost"
+            size="small"
+            onClick={() => {
+              if (selectedCustomerIds.length >= 10) {
+                setShowDeleteDialog(true);
+              } else {
+                deleteSelectedCustomers(selectedCustomerIds);
+              }
+            }}
+          >
+            Delete
+          </Button>
+        </div>
+      )}
+      {/* Table container */}
+      <div className="overflow-hidden rounded-xl border border-gray-200 bg-white">
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-sm">
+            <thead className="bg-gray-50">
+              {table.getHeaderGroups().map((headerGroup) => (
+                <tr key={headerGroup.id}>
+                  {headerGroup.headers.map((header) => (
+                    <th
+                      key={header.id}
+                      className="px-5 py-3.5 text-xs font-semibold uppercase tracking-wide text-gray-500 whitespace-nowrap"
                     >
-                      <table.FlexRender header={header} />
+                      {header.id === "select" ? (
+                        <SelectAllCustomers
+                          customerIds={table
+                            .getRowModel()
+                            .rows.map((row) => row.original.id)}
+                        />
+                      ) : (
+                        <div
+                          className={`flex items-center gap-2 ${
+                            header.column.getCanSort()
+                              ? "cursor-pointer select-none hover:text-gray-900"
+                              : ""
+                          }`}
+                          onClick={(event) => {
+                            if (!header.column.getCanSort()) return;
 
-                      {{
-                        asc: " ↑",
-                        desc: " ↓",
-                      }[header.column.getIsSorted() as string] ?? null}
-                    </div>
-                  )}
-                </th>
-              ))}
-            </tr>
-          ))}
-        </thead>
-        <tbody>
-          {table.getRowModel().rows.map((row) => (
-            <tr key={row.id}>
-              {row.getAllCells().map((cell) => (
-                <td key={cell.id}>
-                  <FlexRender cell={cell} />
-                </td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      {/* pagination button */}
-      <div className="flex items-center gap-1 mt-4">
-        <Button
-          size="small"
-          onClick={() => table.previousPage()}
-          disabled={!table.getCanPreviousPage()}
-        >
-          previous
-        </Button>
-        <Button
-          size="small"
-          onClick={() => table.nextPage()}
-          disabled={!table.getCanNextPage()}
-        >
-          next
-        </Button>
-        <DropdownMenu>
-          <DropdownMenu.Trigger size="small" variant="outline">
-            Show {table.state.pagination.pageSize}
-          </DropdownMenu.Trigger>
+                            const currentSort = header.column.getIsSorted();
 
-          <DropdownMenu.Content>
-            {[20, 50, 100].map((size) => (
-              <DropdownMenu.Item
-                key={size}
-                onSelect={() => table.setPageSize(size)}
-              >
-                {size} rows
-              </DropdownMenu.Item>
-            ))}
-          </DropdownMenu.Content>
-        </DropdownMenu>
+                            const nextSort =
+                              currentSort === "asc"
+                                ? "desc"
+                                : currentSort === "desc"
+                                  ? false
+                                  : "asc";
+
+                            header.column.getToggleSortingHandler()?.(event);
+
+                            toast({
+                              message: nextSort
+                                ? `${header.column.id} sorted ${nextSort === "asc" ? "ascending" : "descending"}`
+                                : `${header.column.id} sorting cleared`,
+                              type: "success",
+                              position: "bottom-center",
+                              duration: 1000,
+                            });
+                          }}
+                        >
+                          <table.FlexRender header={header} />
+
+                          {header.column.getIsSorted() === "asc" && (
+                            <CaretUp size={16} weight="bold" />
+                          )}
+
+                          {header.column.getIsSorted() === "desc" && (
+                            <CaretDown size={16} weight="bold" />
+                          )}
+                        </div>
+                      )}
+                    </th>
+                  ))}
+                </tr>
+              ))}
+            </thead>
+
+            <tbody className="divide-y divide-gray-100">
+              {table.getRowModel().rows.map((row) => {
+                const isSelected = selectedCustomerIds.includes(
+                  row.original.id,
+                );
+                return (
+                  <tr
+                    key={row.id}
+                    onClick={() => toggleCustomerSelection(row.original.id)}
+                    className={`cursor-pointer transition-colors ${
+                      isSelected
+                        ? "bg-blue-50 hover:bg-blue-100"
+                        : "hover:bg-gray-50"
+                    }`}
+                  >
+                    {row.getAllCells().map((cell) => (
+                      <td
+                        key={cell.id}
+                        className="px-5 py-4 text-sm text-gray-700 whitespace-nowrap"
+                      >
+                        <FlexRender cell={cell} />
+                      </td>
+                    ))}
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* Pagination */}
+      <div className="flex items-center justify-between">
+        <Typography variant="caption">
+          Showing {table.getRowModel().rows.length} customers
+        </Typography>
+
+        <div className="flex items-center gap-2">
+          <Button
+            size="small"
+            variant="outline"
+            onClick={() => table.previousPage()}
+            disabled={!table.getCanPreviousPage()}
+          >
+            Previous
+          </Button>
+
+          <Button
+            size="small"
+            variant="outline"
+            onClick={() => table.nextPage()}
+            disabled={!table.getCanNextPage()}
+          >
+            Next
+          </Button>
+
+          <DropdownMenu>
+            <DropdownMenu.Trigger size="small" variant="outline">
+              {table.state.pagination.pageSize} rows
+            </DropdownMenu.Trigger>
+
+            <DropdownMenu.Content>
+              {[10, 20, 50, 100].map((size) => (
+                <DropdownMenu.Item
+                  key={size}
+                  onSelect={() => table.setPageSize(size)}
+                >
+                  {size} rows
+                </DropdownMenu.Item>
+              ))}
+            </DropdownMenu.Content>
+          </DropdownMenu>
+        </div>
       </div>
     </div>
   );

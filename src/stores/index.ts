@@ -6,6 +6,7 @@ import type { Customer } from "../types";
 interface ICustomerStore {
   customers: Customer[];
   selectedCustomerIds: string[];
+  showDeleteDialog: boolean;
 }
 
 export const useCustomerStore = create<ICustomerStore>()(
@@ -14,6 +15,7 @@ export const useCustomerStore = create<ICustomerStore>()(
       (): ICustomerStore => ({
         customers: [],
         selectedCustomerIds: [],
+        showDeleteDialog: false,
       }),
       {
         name: "customer-storage",

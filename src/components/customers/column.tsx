@@ -10,9 +10,11 @@ import {
   filterFn_includesString,
   columnFilteringFeature,
   globalFilteringFeature,
+  rowSelectionFeature,
 } from "@tanstack/react-table";
 
 import type { Customer } from "../../types";
+import { SelectCustomerSelection } from "./SelectCustomer";
 
 // Defines which TanStack Table features our customer table supports.
 // We register only the features that we currently need.
@@ -45,6 +47,7 @@ export const customerFeatures = tableFeatures({
   filterFns: {
     includesString: filterFn_includesString,
   },
+  rowSelectionFeature,
 });
 
 // Creates a helper that generates type-safe column definitions.
@@ -53,6 +56,15 @@ const columnHelper = createColumnHelper<typeof customerFeatures, Customer>();
 
 // Defines which customer properties appear as columns in our table.
 export const customerColumns = columnHelper.columns([
+  // Checkbox column for selecting individual customers.
+  columnHelper.display({
+    id: "select",
+    cell: ({ row }) => {
+      const customerId = row.original.id;
+
+      return <SelectCustomerSelection customerId={customerId} />;
+    },
+  }),
   columnHelper.accessor("name", {
     // Property used to retrieve customer.name.
     // header is the label displayed in the table.

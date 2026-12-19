@@ -88,6 +88,12 @@ export const customerColumns = columnHelper.columns([
   }),
 
   columnHelper.accessor("createdAt", {
-    header: "Joined_At",
+    header: "Joined At",
+    cell: (info) =>
+      new Intl.DateTimeFormat("en-IN", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+      }).format(new Date(info.getValue())),
   }),
 ]);

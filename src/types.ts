@@ -1,3 +1,5 @@
+export type Status = "active" | "inactive" | "pending";
+
 export interface Customer {
   id: string;
   name: string;

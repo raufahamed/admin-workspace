@@ -7,6 +7,7 @@ interface ICustomerStore {
   customers: Customer[];
   selectedCustomerIds: string[];
   showDeleteDialog: boolean;
+  showAddCustomerDialog: boolean;
 }
 
 export const useCustomerStore = create<ICustomerStore>()(
@@ -16,6 +17,7 @@ export const useCustomerStore = create<ICustomerStore>()(
         customers: [],
         selectedCustomerIds: [],
         showDeleteDialog: false,
+        showAddCustomerDialog: false,
       }),
       {
         name: "customer-storage",

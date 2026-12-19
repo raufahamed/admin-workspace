@@ -69,3 +69,9 @@ export const setShowDeleteDialog = (show: boolean) => {
     showDeleteDialog: show,
   });
 };
+
+export const setAddCustomerDialog = (show: boolean) => {
+  useCustomerStore.setState({
+    showAddCustomerDialog: show,
+  });
+};
